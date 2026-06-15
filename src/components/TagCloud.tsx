@@ -1,3 +1,5 @@
+import { TagCloud as ReactTagCloud } from 'react-tagcloud';
+
 interface TagCloudProps {
   tags: { name: string; count: number }[];
   selectedTag: string | null;
@@ -83,43 +85,30 @@ export default function TagCloud({
           )}
         </div>
         
-        <div className="flex flex-wrap gap-2">
-          {/* "All" Tag */}
-          <button
-            onClick={() => onSelectTag(null)}
-            className={`text-xs font-medium px-3.5 py-1.5 rounded-full transition-all duration-200 border ${
-              selectedTag === null
-                ? "bg-gradient-to-r from-brand-cyan to-brand-purple text-slate-950 font-bold border-transparent"
-                : "border-white/5 bg-slate-950/40 text-slate-400 hover:text-white hover:border-white/10"
-            }`}
-          >
-            All Posts
-          </button>
-
-          {/* Individual Tags */}
-          {tags.map(({ name, count }) => {
-            const isActive = selectedTag === name;
-            return (
-              <button
-                key={name}
-                onClick={() => onSelectTag(isActive ? null : name)}
-                className={`text-xs font-medium px-3.5 py-1.5 rounded-full transition-all duration-200 border flex items-center gap-1.5 ${
-                  isActive
-                    ? "bg-brand-cyan text-slate-950 font-bold border-transparent"
-                    : "border-white/5 bg-slate-950/40 text-slate-400 hover:text-white hover:border-white/10"
-                }`}
-              >
-                <span>{name}</span>
-                <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                    isActive ? "bg-slate-950/20 text-slate-950" : "bg-white/5 text-slate-500"
+        <div className="mt-4">
+          <ReactTagCloud
+            minSize={12}
+            maxSize={32}
+            tags={tags.map((t) => ({ value: t.name, count: t.count }))}
+            onClick={(tag: any) => onSelectTag(selectedTag === tag.value ? null : tag.value)}
+            className="text-center flex flex-wrap justify-center items-center gap-2"
+            renderer={(tag: any, size: number) => {
+              const isActive = selectedTag === tag.value;
+              return (
+                <button
+                  key={tag.value}
+                  style={{ fontSize: `${size}px` }}
+                  className={`font-medium px-3 py-1.5 rounded-full transition-all duration-300 border flex-shrink-0 cursor-pointer ${
+                    isActive
+                      ? "bg-brand-cyan text-slate-950 font-bold border-transparent scale-110 shadow-[0_0_15px_rgba(45,212,191,0.5)]"
+                      : "border-white/10 bg-slate-950/40 text-slate-300 hover:text-white hover:border-brand-cyan/50 hover:bg-slate-900"
                   }`}
                 >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
+                  {tag.value}
+                </button>
+              );
+            }}
+          />
         </div>
       </div>
     </div>
